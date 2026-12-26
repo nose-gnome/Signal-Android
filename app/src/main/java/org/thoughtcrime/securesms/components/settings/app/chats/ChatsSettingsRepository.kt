@@ -63,6 +63,12 @@ object ChatsSettingsRepository {
     SignalStore.settings.isEnterKeySends = enabled
   }
 
+  fun isFlipToAnswerAndEndCallsEnabled(): Boolean = SignalStore.settings.isFlipToAnswerAndEndCallsEnabled
+
+  fun setFlipToAnswerAndEndCallsEnabled(enabled: Boolean) {
+    SignalStore.settings.isFlipToAnswerAndEndCallsEnabled = enabled
+  }
+
   fun isLocalBackupsEnabled(): Boolean = SignalStore.settings.isBackupEnabled && BackupUtil.canUserAccessBackupDirectory(AppDependencies.application)
 
   fun getFolderCount(): Int = ChatFoldersRepository.getFolderCount()

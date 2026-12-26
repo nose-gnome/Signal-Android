@@ -185,21 +185,56 @@ class ChatsSettingsScreenTest {
   }
 
   @Test
+  fun whenScreenDisplayed_thenCallsSectionAndFlipToggleAreDisplayed() {
+    setContent(createState())
+
+    scrollTo(ChatsSettingsTestTags.ROW_FLIP_TO_ANSWER_AND_END_CALLS)
+    composeTestRule.onNodeWithText(context.getString(R.string.ChatsSettingsScreen__calls)).assertIsDisplayed()
+    composeTestRule.onNodeWithText(context.getString(R.string.ChatsSettingsScreen__flip_to_answer_and_end_calls)).assertIsDisplayed()
+    composeTestRule.onNodeWithText(context.getString(R.string.ChatsSettingsScreen__flip_to_answer_and_end_calls_description)).assertIsDisplayed()
+  }
+
+  @Test
+  fun givenFlipToAnswerAndEndCallsOn_whenToggleClicked_thenIExpectFlipToAnswerAndEndCallsOffEvent() {
+    setContent(createState(flipToAnswerAndEndCalls = true))
+
+    scrollTo(ChatsSettingsTestTags.ROW_FLIP_TO_ANSWER_AND_END_CALLS)
+    composeTestRule.onNodeWithTag(ChatsSettingsTestTags.ROW_FLIP_TO_ANSWER_AND_END_CALLS).performClick()
+
+    assertThat(events).contains(ChatsSettingsEvents.FlipToAnswerAndEndCallsChanged(false))
+  }
+
+  @Test
+  fun givenFlipToAnswerAndEndCallsOff_whenToggleClicked_thenIExpectFlipToAnswerAndEndCallsOnEvent() {
+    setContent(createState(flipToAnswerAndEndCalls = false))
+
+    scrollTo(ChatsSettingsTestTags.ROW_FLIP_TO_ANSWER_AND_END_CALLS)
+    composeTestRule.onNodeWithTag(ChatsSettingsTestTags.ROW_FLIP_TO_ANSWER_AND_END_CALLS).performClick()
+
+    assertThat(events).contains(ChatsSettingsEvents.FlipToAnswerAndEndCallsChanged(true))
+  }
+
+  @Test
   fun givenAnUnregisteredUser_whenScreenDisplayed_thenTogglesAreDisabled() {
     setContent(createState(userUnregistered = true))
 
     composeTestRule.onNodeWithTag(ChatsSettingsTestTags.ROW_GENERATE_LINK_PREVIEWS).assertIsNotEnabled()
     composeTestRule.onNodeWithTag(ChatsSettingsTestTags.ROW_USE_ADDRESS_BOOK).assertIsNotEnabled()
     composeTestRule.onNodeWithTag(ChatsSettingsTestTags.ROW_KEEP_MUTED_CHATS_ARCHIVED).assertIsNotEnabled()
+    scrollTo(ChatsSettingsTestTags.ROW_FLIP_TO_ANSWER_AND_END_CALLS)
+    composeTestRule.onNodeWithTag(ChatsSettingsTestTags.ROW_FLIP_TO_ANSWER_AND_END_CALLS).assertIsNotEnabled()
   }
 
   @Test
   fun givenADeprecatedClient_whenToggleClicked_thenIExpectNoEvent() {
-    setContent(createState(clientDeprecated = true, generateLinkPreviews = true))
+    setContent(createState(clientDeprecated = true, generateLinkPreviews = true, flipToAnswerAndEndCalls = true))
 
     composeTestRule.onNodeWithTag(ChatsSettingsTestTags.ROW_GENERATE_LINK_PREVIEWS).performClick()
+    scrollTo(ChatsSettingsTestTags.ROW_FLIP_TO_ANSWER_AND_END_CALLS)
+    composeTestRule.onNodeWithTag(ChatsSettingsTestTags.ROW_FLIP_TO_ANSWER_AND_END_CALLS).performClick()
 
     assertThat(events).doesNotContain(ChatsSettingsEvents.GenerateLinkPreviewsChanged(false))
+    assertThat(events).doesNotContain(ChatsSettingsEvents.FlipToAnswerAndEndCallsChanged(false))
   }
 
   @Test
@@ -292,7 +327,8 @@ class ChatsSettingsScreenTest {
     isPlaintextExportEnabled: Boolean = true,
     plaintextExportProgress: BackupCreationProgress = BackupCreationProgress.Idle,
     chatExportState: ChatExportState = ChatExportState.None,
-    shouldAutoplayStickersAndGifs: Boolean = false
+    shouldAutoplayStickersAndGifs: Boolean = false,
+    flipToAnswerAndEndCalls: Boolean = true
   ): ChatsSettingsState {
     return ChatsSettingsState(
       generateLinkPreviews = generateLinkPreviews,
@@ -307,7 +343,8 @@ class ChatsSettingsScreenTest {
       isPlaintextExportEnabled = isPlaintextExportEnabled,
       plaintextExportProgress = plaintextExportProgress,
       chatExportState = chatExportState,
-      shouldAutoplayStickersAndGifs = shouldAutoplayStickersAndGifs
+      shouldAutoplayStickersAndGifs = shouldAutoplayStickersAndGifs,
+      flipToAnswerAndEndCalls = flipToAnswerAndEndCalls
     )
   }
 }

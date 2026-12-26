@@ -43,6 +43,7 @@ object ChatsSettingsTestTags {
   const val ROW_EXPORT_PROGRESS = "row-export-progress"
   const val ROW_USE_SYSTEM_EMOJI = "row-use-system-emoji"
   const val ROW_ENTER_KEY_SENDS = "row-enter-key-sends"
+  const val ROW_FLIP_TO_ANSWER_AND_END_CALLS = "row-flip-to-answer-and-end-calls"
   const val DIALOG_CHOOSE_A_FOLDER = "dialog-choose-a-folder"
   const val DIALOG_EXPORT_COMPLETE = "dialog-export-complete"
 }
@@ -217,6 +218,25 @@ fun ChatsSettingsScreen(
           onCheckChanged = { onEvent(ChatsSettingsEvents.EnterKeySendsChanged(it)) }
         )
       }
+
+      item {
+        Dividers.Default()
+      }
+
+      item {
+        Texts.SectionHeader(stringResource(R.string.ChatsSettingsScreen__calls))
+      }
+
+      item {
+        Rows.ToggleRow(
+          modifier = Modifier.testTag(ChatsSettingsTestTags.ROW_FLIP_TO_ANSWER_AND_END_CALLS),
+          text = stringResource(R.string.ChatsSettingsScreen__flip_to_answer_and_end_calls),
+          label = stringResource(R.string.ChatsSettingsScreen__flip_to_answer_and_end_calls_description),
+          enabled = state.isRegisteredAndUpToDate(),
+          checked = state.flipToAnswerAndEndCalls,
+          onCheckChanged = { onEvent(ChatsSettingsEvents.FlipToAnswerAndEndCallsChanged(it)) }
+        )
+      }
     }
   }
 
@@ -249,5 +269,6 @@ internal val chatsSettingsPreviewState = ChatsSettingsState(
   userUnregistered = false,
   clientDeprecated = false,
   isPlaintextExportEnabled = true,
-  plaintextExportProgress = BackupCreationProgress.Idle
+  plaintextExportProgress = BackupCreationProgress.Idle,
+  flipToAnswerAndEndCalls = true
 )

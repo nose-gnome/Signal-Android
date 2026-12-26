@@ -47,7 +47,8 @@ class ChatsSettingsViewModel(
       isPlaintextExportEnabled = ChatsSettingsRepository.isPlaintextExportEnabled(),
       plaintextExportProgress = ChatsSettingsRepository.observePlaintextExportProgress().value.toBackupCreationProgress(),
       chatExportState = ChatExportState.None,
-      shouldAutoplayStickersAndGifs = ChatsSettingsRepository.isAutoplayStickersAndGifsEnabled()
+      shouldAutoplayStickersAndGifs = ChatsSettingsRepository.isAutoplayStickersAndGifsEnabled(),
+      flipToAnswerAndEndCalls = ChatsSettingsRepository.isFlipToAnswerAndEndCallsEnabled()
     )
   )
 
@@ -68,6 +69,7 @@ class ChatsSettingsViewModel(
       is ChatsSettingsEvents.KeepMutedChatsArchivedChanged -> setKeepMutedChatsArchived(event.enabled)
       is ChatsSettingsEvents.UseSystemEmojiChanged -> setUseSystemEmoji(event.enabled)
       is ChatsSettingsEvents.EnterKeySendsChanged -> setEnterKeySends(event.enabled)
+      is ChatsSettingsEvents.FlipToAnswerAndEndCallsChanged -> setFlipToAnswerAndEndCallsEnabled(event.enabled)
       ChatsSettingsEvents.ExportChatHistoryAuthenticated -> _state.update { it.copy(chatExportState = ChatExportState.ConfirmExport) }
       ChatsSettingsEvents.CancelInFlightExportClicked -> cancelChatExport()
       is ChatsSettingsEvents.ExportConfirmed -> _state.update { it.copy(chatExportState = ChatExportState.ChooseAFolder, includeMediaInExport = event.withMedia) }
@@ -133,11 +135,23 @@ class ChatsSettingsViewModel(
     ChatsSettingsRepository.setEnterKeySends(enabled)
   }
 
+  private fun setFlipToAnswerAndEndCallsEnabled(enabled: Boolean) {
+    _state.update { it.copy(flipToAnswerAndEndCalls = enabled) }
+    ChatsSettingsRepository.setFlipToAnswerAndEndCallsEnabled(enabled)
+  }
+
   private suspend fun refresh() {
     val (count, backupsEnabled) = withContext(SignalDispatchers.Default) {
       ChatsSettingsRepository.getFolderCount() to ChatsSettingsRepository.isLocalBackupsEnabled()
     }
+    val flipToAnswerAndEndCalls = ChatsSettingsRepository.isFlipToAnswerAndEndCallsEnabled()
 
-    _state.update { it.copy(folderCount = count, localBackupsEnabled = backupsEnabled) }
+    _state.update {
+      it.copy(
+        folderCount = count,
+        localBackupsEnabled = backupsEnabled,
+        flipToAnswerAndEndCalls = flipToAnswerAndEndCalls
+      )
+    }
   }
 }

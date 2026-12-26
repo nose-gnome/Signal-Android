@@ -781,6 +781,12 @@
 
     <!-- Content description for the back button on the chats settings screen -->
     <string name="ChatsSettingsScreen__go_back">Go back</string>
+    <!-- Section header in chat settings for call-related options -->
+    <string name="ChatsSettingsScreen__calls">Calls</string>
+    <!-- Title of the toggle row in chat settings that controls answering and ending calls by opening and closing a flip phone -->
+    <string name="ChatsSettingsScreen__flip_to_answer_and_end_calls">Flip to answer and end calls</string>
+    <!-- Description beneath the flip to answer and end calls toggle row in chat settings -->
+    <string name="ChatsSettingsScreen__flip_to_answer_and_end_calls_description">Open your phone to answer incoming calls, and close it to hang up unless call audio is on Bluetooth</string>
 
     <!-- StorageUsageOverview -->
     <string name="preferences_storage__photos">Photos</string>

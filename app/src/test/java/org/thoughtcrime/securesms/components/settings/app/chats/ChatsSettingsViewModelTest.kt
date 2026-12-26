@@ -67,6 +67,7 @@ class ChatsSettingsViewModelTest {
     every { ChatsSettingsRepository.isKeepMutedChatsArchived() } returns false
     every { ChatsSettingsRepository.isPreferSystemEmoji() } returns false
     every { ChatsSettingsRepository.isEnterKeySends() } returns false
+    every { ChatsSettingsRepository.isFlipToAnswerAndEndCallsEnabled() } returns true
     every { ChatsSettingsRepository.isLocalBackupsEnabled() } returns false
     every { ChatsSettingsRepository.getFolderCount() } returns 1
     every { ChatsSettingsRepository.isUserUnregistered() } returns false
@@ -79,6 +80,7 @@ class ChatsSettingsViewModelTest {
     every { ChatsSettingsRepository.setKeepMutedChatsArchived(any()) } just Runs
     every { ChatsSettingsRepository.setPreferSystemEmoji(any()) } just Runs
     every { ChatsSettingsRepository.setEnterKeySends(any()) } just Runs
+    every { ChatsSettingsRepository.setFlipToAnswerAndEndCallsEnabled(any()) } just Runs
     every { ChatsSettingsRepository.startPlaintextExport(any(), any()) } just Runs
     every { ChatsSettingsRepository.cancelPlaintextExport() } just Runs
   }
@@ -96,6 +98,7 @@ class ChatsSettingsViewModelTest {
 
     assertThat(state.generateLinkPreviews).isTrue()
     assertThat(state.shouldAutoplayStickersAndGifs).isTrue()
+    assertThat(state.flipToAnswerAndEndCalls).isTrue()
     assertThat(state.useAddressBook).isFalse()
     assertThat(state.isPlaintextExportEnabled).isTrue()
     assertThat(state.plaintextExportProgress).isEqualTo(BackupCreationProgress.Idle)
@@ -106,11 +109,13 @@ class ChatsSettingsViewModelTest {
     val viewModel = createViewModel()
     every { ChatsSettingsRepository.getFolderCount() } returns 3
     every { ChatsSettingsRepository.isLocalBackupsEnabled() } returns true
+    every { ChatsSettingsRepository.isFlipToAnswerAndEndCallsEnabled() } returns false
 
     viewModel.onEvent(ChatsSettingsEvents.Refresh)
 
     assertThat(viewModel.state.value.folderCount).isEqualTo(3)
     assertThat(viewModel.state.value.localBackupsEnabled).isTrue()
+    assertThat(viewModel.state.value.flipToAnswerAndEndCalls).isFalse()
   }
 
   @Test
@@ -171,6 +176,21 @@ class ChatsSettingsViewModelTest {
 
     assertThat(viewModel.state.value.enterKeySends).isTrue()
     verify { ChatsSettingsRepository.setEnterKeySends(true) }
+  }
+
+  @Test
+  fun `FlipToAnswerAndEndCallsChanged updates state and writes through`() = runTest(testDispatcher) {
+    val viewModel = createViewModel()
+
+    viewModel.onEvent(ChatsSettingsEvents.FlipToAnswerAndEndCallsChanged(false))
+
+    assertThat(viewModel.state.value.flipToAnswerAndEndCalls).isFalse()
+    verify { ChatsSettingsRepository.setFlipToAnswerAndEndCallsEnabled(false) }
+
+    viewModel.onEvent(ChatsSettingsEvents.FlipToAnswerAndEndCallsChanged(true))
+
+    assertThat(viewModel.state.value.flipToAnswerAndEndCalls).isTrue()
+    verify { ChatsSettingsRepository.setFlipToAnswerAndEndCallsEnabled(true) }
   }
 
   @Test

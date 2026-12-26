@@ -110,6 +110,7 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
     const val UNIVERSAL_UNIDENTIFIED_ACCESS = "settings.universal.unidentified.access"
     const val ALWAYS_RELAY_CALLS = "settings.always.relay.calls"
     const val AUTODOWNLOAD_LARGE_FILES = "settings.autodownload.large.files"
+    const val FLIP_TO_ANSWER_AND_END_CALLS = "settings.calls.flip_to_answer_and_end"
 
     const val BACKUP_DEFAULT_HOUR = 2
     const val BACKUP_DEFAULT_MINUTE = 0
@@ -185,7 +186,8 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
       MEDIA_DOWNLOAD_MOBILE,
       MEDIA_DOWNLOAD_WIFI,
       MEDIA_DOWNLOAD_ROAMING,
-      AUTOPLAY_STICKERS_AND_GIFS
+      AUTOPLAY_STICKERS_AND_GIFS,
+      FLIP_TO_ANSWER_AND_END_CALLS
     )
 
   val onConfigurationSettingChanged: LiveData<String>
@@ -453,6 +455,10 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
   var isUniversalUnidentifiedAccess: Boolean by booleanValue(UNIVERSAL_UNIDENTIFIED_ACCESS, false)
 
   var isTurnOnly: Boolean by booleanValue(ALWAYS_RELAY_CALLS, false)
+
+  private val isFlipToAnswerAndEndCallsEnabledValue = booleanValue(FLIP_TO_ANSWER_AND_END_CALLS, true)
+  var isFlipToAnswerAndEndCallsEnabled: Boolean by isFlipToAnswerAndEndCallsEnabledValue
+  val isFlipToAnswerAndEndCallsEnabledFlow: Flow<Boolean> by lazy { isFlipToAnswerAndEndCallsEnabledValue.toFlow() }
 
   var autoDownloadLargeFiles: Boolean by booleanValue(AUTODOWNLOAD_LARGE_FILES, false)
 

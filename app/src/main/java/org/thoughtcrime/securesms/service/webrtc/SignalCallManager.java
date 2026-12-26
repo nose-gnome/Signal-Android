@@ -153,6 +153,7 @@ public final class SignalCallManager implements CallManager.Observer, GroupCall.
   private final ExecutorService             serviceExecutor;
   private final KeyedSerialMonoLifoExecutor keyedExecutor;
   private final LockManager                 lockManager;
+  private final FlipCallController          flipCallController;
 
   private WebRtcServiceState            serviceState;
   private RxStore<WebRtcEphemeralState> ephemeralStateStore;
@@ -170,6 +171,7 @@ public final class SignalCallManager implements CallManager.Observer, GroupCall.
     this.keyedExecutor       = new KeyedSerialMonoLifoExecutor(SignalExecutors.BOUNDED_IO);
     this.ephemeralStateStore = new RxStore<>(new WebRtcEphemeralState(), Schedulers.from(serviceExecutor));
     this.linkPeekInfoStore   = new RxStore<>(new HashMap<>(), Schedulers.from(serviceExecutor));
+    this.flipCallController  = new FlipCallController(this.context, this, this.serviceExecutor);
 
     EglBase eglBase = null;
     try {
@@ -252,6 +254,8 @@ public final class SignalCallManager implements CallManager.Observer, GroupCall.
       }
 
       if (previous != serviceState) {
+        flipCallController.onStateChanged(serviceState);
+
         if (serviceState.getCallInfoState().getCallState() != WebRtcViewModel.State.IDLE) {
           postStateUpdate(serviceState);
         } else if (previous.getCallInfoState().getCallState() != WebRtcViewModel.State.IDLE) {
